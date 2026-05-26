@@ -1,0 +1,160 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{geometry}
+\geometry{top=15mm, bottom=15mm, left=15mm, right=15mm}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{microtype}
+
+% Paleta de colores "Tech Slate & Crimson"
+\definecolor{primarydark}{HTML}{1E293B} % Pizarra oscuro
+\definecolor{accentblue}{HTML}{0F766E}  % Azul verdoso oscuro
+\definecolor{lightbg}{HTML}{F8FAFC}     % Fondo claro gris/azul
+\definecolor{bordergrey}{HTML}{E2E8F0}  % Gris de separación
+\definecolor{alertred}{HTML}{991B1B}    % Rojo para falacias
+
+\tcbset{
+    formulaBox/.style={
+        colback=lightbg,
+        colframe=accentblue,
+        fonttitle=\bfseries\color{white},
+        coltitle=white,
+        arc=2mm,
+        boxrule=1pt,
+        top=8pt, bottom=8pt, left=10pt, right=10pt,
+        boxsep=2pt,
+        pagebreakinside=avoid
+    }
+}
+
+\titleformat{\section}{\color{primarydark}\large\bfseries}{}{0em}{}[\titleline{\color{bordergrey}\titlerule[1.5pt]}]
+\titlespacing{\section}{0pt}{14pt}{6pt}
+
+\begin{document}
+
+% Encabezado
+\begin{tcolorbox}[colback=primarydark, colframe=primarydark, arc=0mm, top=10pt, bottom=10pt, center]
+    \centering
+    \color{white}
+    {\Large \textbf{Prestaciones de Computadores}} \\[0.1em]
+    {\footnotesize Arquitectura de Computadores -- Resumen de Métricas, Conceptos y Leyes de Rendimiento}
+\end{tcolorbox}
+
+\section{1. Rendimiento y Tiempo de Ejecución}
+
+\begin{tcolorbox}[formulaBox, title=Relación Inversa Fundamental]
+El rendimiento de un sistema es inversamente proporcional a su tiempo de ejecución:
+\begin{equation*}
+    \text{Rendimiento} = \frac{1}{\text{Tiempo de ejecución}}
+\end{equation*}
+Para comparar cuantitativamente dos computadores ($A$ y $B$):
+\begin{equation*}
+    \frac{\text{Rendimiento}_A}{\text{Rendimiento}_B} = \frac{\text{Tiempo de ejecución}_B}{\text{Tiempo de ejecución}_A} = n
+\end{equation*}
+\textbf{Interpretación:} Si $n > 1$, la máquina $A$ es $n$ veces más rápida que la máquina $B$ (o la máquina $B$ es $n$ veces más lenta que la máquina $A$).
+\end{tcolorbox}
+
+\subsection*{Tipos de Tiempo:}
+\begin{itemize}
+    \item \textbf{Tiempo de respuesta / transcurrido (Wall-clock time):} El tiempo total para terminar una tarea. Cuenta todo: operaciones de CPU, accesos a memoria, accesos a disco, actividades de Entrada/Salida (E/S) y la sobrecarga del Sistema Operativo.
+    \item \textbf{Tiempo de CPU:} Tiempo que el procesador pasa calculando exclusivamente para el programa en cuestión. Se desglosa en \textit{Tiempo de CPU de usuario} (ejecutando líneas del propio código) y \textit{Tiempo de CPU del sistema} (tareas del SO solicitadas por el programa).
+\end{itemize}
+
+\section{2. Ecuación Fundamental de Rendimiento de la CPU}
+
+\begin{tcolorbox}[formulaBox, title=Tiempo de CPU por Programa]
+El tiempo de CPU se calcula multiplicando los tres factores clave del hardware y software:
+\begin{equation*}
+    \text{Tiempo de CPU} = \text{Número de Instrucciones (IC)} \times \text{CPI} \times \text{Tiempo de Ciclo de Reloj } (\tau)
+\end{equation*}
+Dado que la Frecuencia de Reloj es la inversa del tiempo de ciclo ($f = 1/\tau$):
+\begin{equation*}
+    \text{Tiempo de CPU} = \frac{\text{Número de Instrucciones (IC)} \times \text{CPI}}{\text{Frecuencia de Reloj } (f)}
+\end{equation*}
+\end{tcolorbox}
+
+\subsection*{Matriz de Impacto en el Rendimiento:}
+A continuación se detalla qué elementos del diseño de sistemas afectan a cada una de las variables de la ecuación:
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Componente / Elemento} & \textbf{Número de Instrucciones (IC)} & \textbf{CPI} & \textbf{Tiempo de Ciclo ($\tau$)} \\
+\midrule
+\textbf{Algoritmo}                     & \textbf{X} (Afecta directo) & \textbf{X} (Mix de inst.) & \\
+\textbf{Lenguaje de Programación}      & \textbf{X}                  & \textbf{X}                & \\
+\textbf{Compilador}                    & \textbf{X}                  & \textbf{X}                & \\
+\textbf{Arquitectura del Set (ISA)}    & \textbf{X}                  & \textbf{X}                & \textbf{X} \\
+\textbf{Organización (Microarq.)}      &                             & \textbf{X} (Diseño)       & \textbf{X} \\
+\textbf{Tecnología (Semiconductores)}  &                             &                           & \textbf{X} (Física) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+
+\section{3. Mezcla de Instrucciones y CPI Global}
+
+\begin{tcolorbox}[formulaBox, title=CPI Promedio Ponderado]
+Como diferentes tipos de instrucciones (aritméticas, bifurcaciones, cargas/almacenamientos) demoran distintas cantidades de ciclos, el número total de ciclos de CPU y el CPI promedio se obtienen mediante:
+\begin{equation*}
+    \text{Ciclos Totales de CPU} = \sum_{i=1}^{n} (\text{IC}_i \times \text{CPI}_i)
+\end{equation*}
+\begin{equation*}
+    \text{CPI}_{\text{promedio}} = \frac{\text{Ciclos Totales de CPU}}{\text{IC}_{\text{total}}} = \sum_{i=1}^{n} \left( \frac{\text{IC}_i}{\text{IC}_{\text{total}}} \times \text{CPI}_i \right)
+\end{equation*}
+Donde $\text{IC}_i$ es la cantidad de instrucciones ejecutadas de la clase $i$, y $\text{CPI}_i$ es el costo en ciclos de dicha clase.
+\end{tcolorbox}
+
+\section{4. El Muro de la Potencia (Tecnología CMOS)}
+
+\begin{tcolorbox}[formulaBox, title=Ecuaciones de Potencia Eléctrica]
+El consumo de energía en los procesadores actuales se divide en dos fuentes principales:
+\begin{equation*}
+    \text{Potencia Dinámica (Conmutación)} = \text{Carga Capacitiva} \times \text{Voltaje}^2 \times \text{Frecuencia } (f)
+\end{equation*}
+\begin{equation*}
+    \text{Potencia Estática (Fugas de Corriente)} = \text{Voltaje} \times \text{Corriente de Fuga } (I_{\text{fuga}})
+\end{equation*}
+\end{tcolorbox}
+\textbf{Concepto Clave:} La imposibilidad de seguir bajando el voltaje operando a frecuencias más altas sin generar calor excesivo (disipación térmica crítica) es lo que define el \textit{Muro de la Potencia}, obligando a la industria a pasar de monoprocesadores a procesadores paralelos multinúcleo.
+
+\section{5. Ley de Amdahl}
+
+\begin{tcolorbox}[formulaBox, title=Mejora de Rendimiento Global (Speedup)]
+Establece el límite teórico de ganancia de velocidad al mejorar una parte aislada de un computador:
+\begin{equation*}
+    \text{Tiempo de Ejecución}_{\text{nuevo}} = \text{Tiempo de Ejecución}_{\text{antiguo}} \times \left[ (1 - \text{Fracción}_{\text{mejorada}}) + \frac{\text{Fracción}_{\text{mejorada}}}{\text{Ganancia}_{\text{local}}} \right]
+\end{equation*}
+\begin{equation*}
+    \text{Ganancia Global (Speedup)} = \frac{\text{Tiempo de Ejecución}_{\text{antiguo}}}{\text{Tiempo de Ejecución}_{\text{nuevo}}} = \frac{1}{(1 - \text{Fracción}_{\text{mejorada}}) + \frac{\text{Fracción}_{\text{mejorada}}}{\text{Ganancia}_{\text{local}}}}
+\end{equation*}
+\end{tcolorbox}
+
+\section{6. Métricas Alternativas y Advertencias}
+
+\begin{tcolorbox}[formulaBox, title=MIPS y MFLOPS]
+\begin{equation*}
+    \text{MIPS (Millones de Instrucciones Por Segundo)} = \frac{\text{IC}}{\text{Tiempo de Ejecución} \times 10^6} = \frac{\text{Frecuencia } (f)}{\text{CPI} \times 10^6}
+\end{equation*}
+\begin{equation*}
+    \text{MFLOPS (Millones de Operaciones de Coma Flotante Por Segundo)} = \frac{\text{Nº de Operaciones de Coma Flotante}}{\text{Tiempo de Ejecución} \times 10^6}
+\end{equation*}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=alertred!5, colframe=alertred, title=\textbf{Falacias Críticas}, arc=2mm, boxrule=1pt]
+\small
+\begin{itemize}
+    \item \textbf{MIPS como unidad universal:} MIPS no sirve para comparar arquitecturas diferentes (ISAs distintas) porque el trabajo real que hace una sola instrucción varía drásticamente (ej. una instrucción x86 compleja frente a una instrucción MIPS32 nativa).
+    \item \textbf{Rendimiento en base a MIPS:} Un procesador puede tener un valor MIPS muy alto ejecutando código ineficiente (más instrucciones vacías o bucles redundantes) y ser en realidad más lento que otro con menos MIPS ejecutando código optimizado.
+\end{itemize}
+\end{tcolorbox}
+
+\end{document}
